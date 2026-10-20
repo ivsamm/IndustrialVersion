@@ -1,0 +1,31 @@
+# Виртуальное окружение и кэш Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Веса моделей, датасеты и тестовые видео
+models/*
+!models/.gitkeep
+datasets/*
+!datasets/.gitkeep
+data/*
+!data/.gitkeep
+*.pt
+*.onnx
+*.engine
+*.mp4
+*.avi
+
+# Логи и артефакты событий
+logs/
+events/
+runs/
+
+# Секреты и локальные конфиги (например, с RTSP-паролями)
+.env
+configs/local.yaml
+
+# IDE
+.idea/
+.vscode/
