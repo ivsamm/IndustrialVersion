@@ -1,0 +1,30 @@
+camera:
+  id: "cam_01"
+  source: 0  # путь к видеофайлу, индекс веб-камеры или RTSP из .env
+  reconnect_sec: 2.0
+
+model:
+  path: "models/yolo11n.pt"
+  confidence: 0.50
+  target_classes:
+    - "person"
+    - "car"
+    - "truck"
+    - "bus"
+    - "motorcycle"
+
+zones:
+  restricted_zone:
+    - [0.1, 0.5]
+    - [0.9, 0.5]
+    - [0.9, 0.95]
+    - [0.1, 0.95]
+
+events:
+  temporal_n: 3
+  temporal_m: 5
+  cooldown_sec: 10.0
+
+api:
+  host: "0.0.0.0"
+  port: 8000
