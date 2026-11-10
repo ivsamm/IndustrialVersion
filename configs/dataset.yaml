@@ -1,0 +1,9 @@
+path: datasets/ppe
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: goggles
+  1: helmet
+  2: vest
