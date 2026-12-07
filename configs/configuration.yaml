@@ -39,3 +39,12 @@ events:
 api:
   host: "0.0.0.0"
   port: 8000
+
+fire_smoke_model:
+  path: models/fire_smoke_best.pt
+  confidence: 0.40
+  target_classes:
+    - fire
+    - smoke
+  temporal_n: 3
+  temporal_m: 5
