@@ -12,7 +12,7 @@ logger = logging.getLogger("inference.detector")
 
 
 class Detector:
-    """Обёртка над Ultralytics YOLO, возвращающая список объектов Detection."""
+    """Обёртка над Ultralytics YOLO для детекции и многообъектного трекинга."""
 
     def __init__(
         self,
@@ -24,8 +24,6 @@ class Detector:
         self.confidence = confidence
         self.target_classes = target_classes
 
-        # Если указан локальный путь (например, models/yolo11n.pt), проверяем его наличие,
-        # но разрешаем стандартные имена моделей Ultralytics для автозагрузки.
         path_obj = Path(model_path)
         if path_obj.parent != Path(".") and not path_obj.exists():
             logger.error("Файл весов модели не найден: %s", model_path)
@@ -39,8 +37,7 @@ class Detector:
             logger.exception("Ошибка загрузки весов модели '%s': %s", model_path, exc)
             raise RuntimeError(f"Failed to load model weights from '{model_path}': {exc}") from exc
 
-    def predict(self, frame: np.ndarray) -> list[Detection]:
-        result = self.model.predict(frame, conf=self.confidence, verbose=False)[0]
+    def _parse_boxes(self, result) -> list[Detection]:
         names = result.names
         detections: list[Detection] = []
 
@@ -56,6 +53,8 @@ class Detector:
 
             conf = float(box.conf.item())
             x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+            track_id = int(box.id.item()) if box.id is not None else None
+
             detections.append(
                 Detection(
                     class_id=cls_id,
@@ -65,7 +64,22 @@ class Detector:
                     y1=y1,
                     x2=x2,
                     y2=y2,
+                    track_id=track_id,
                 )
             )
 
         return detections
+
+    def predict(self, frame: np.ndarray) -> list[Detection]:
+        result = self.model.predict(frame, conf=self.confidence, verbose=False)[0]
+        return self._parse_boxes(result)
+
+    def track(self, frame: np.ndarray, tracker: str = "bytetrack.yaml") -> list[Detection]:
+        result = self.model.track(
+            frame,
+            conf=self.confidence,
+            persist=True,
+            tracker=tracker,
+            verbose=False,
+        )[0]
+        return self._parse_boxes(result)
