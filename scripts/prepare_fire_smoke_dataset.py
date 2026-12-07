@@ -67,8 +67,8 @@ def add_synthetic_hard_negatives(dst_img_dir: Path, dst_lbl_dir: Path, n_samples
 
 def main() -> None:
     rf = Roboflow(api_key="ZAhxjyd1elFyGfF4iIeh")
-    project = rf.workspace("roboflow-universe-projects").project("fire-and-smoke-detection-hi8e6")
-    dataset = project.version(1).download("yolov8", location="raw_fire_smoke")
+    project = rf.workspace("aa-sufbf").project("fire-smoke-5o0ix")
+    dataset = project.version(1).download("yolov11", location="raw_fire_smoke")
 
     raw_dir = Path(dataset.location)
     with open(raw_dir / "data.yaml", encoding="utf-8") as f:
@@ -79,6 +79,7 @@ def main() -> None:
         names_dict = {i: n.lower() for i, n in enumerate(names)}
     else:
         names_dict = {int(k): v.lower() for k, v in names.items()}
+    print("Исходные классы датасета:", names_dict)
 
     class_map: dict[int, int] = {}
     for cls_id, cls_name in names_dict.items():
